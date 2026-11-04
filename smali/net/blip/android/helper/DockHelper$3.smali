@@ -8,7 +8,7 @@
 
 # annotations
 .annotation system Ldalvik/annotation/EnclosingMethod;
-    value = Lnet/blip/android/helper/DockHelper;->setDockActiveTab(I)V
+    value = Lnet/blip/android/helper/DockHelper;->syncTheme(Landroid/app/Activity;)V
 .end annotation
 
 .annotation system Ldalvik/annotation/InnerClass;
@@ -18,11 +18,11 @@
 
 
 # instance fields
-.field final synthetic val$index:I
+.field final synthetic val$isNight:Z
 
 
 # direct methods
-.method constructor <init>(I)V
+.method constructor <init>(Z)V
     .locals 0
     .annotation system Ldalvik/annotation/Signature;
         value = {
@@ -30,8 +30,8 @@
         }
     .end annotation
 
-    .line 174
-    iput p1, p0, Lnet/blip/android/helper/DockHelper$3;->val$index:I
+    .line 230
+    iput-boolean p1, p0, Lnet/blip/android/helper/DockHelper$3;->val$isNight:Z
 
     invoke-direct {p0}, Ljava/lang/Object;-><init>()V
 
@@ -41,27 +41,27 @@
 
 # virtual methods
 .method public run()V
-    .locals 4
+    .locals 3
 
-    .line 178
+    .line 234
     :try_start_0
-    invoke-static {}, Lnet/blip/android/helper/DockHelper;->-$$Nest$sfgetsCurrentWebView()Landroid/webkit/WebView;
+    invoke-static {}, Lnet/blip/android/helper/DockHelper;->access$400()Landroid/webkit/WebView;
 
     move-result-object v0
 
-    iget v1, p0, Lnet/blip/android/helper/DockHelper$3;->val$index:I
+    new-instance v1, Ljava/lang/StringBuilder;
 
-    new-instance v2, Ljava/lang/StringBuilder;
+    invoke-direct {v1}, Ljava/lang/StringBuilder;-><init>()V
 
-    invoke-direct {v2}, Ljava/lang/StringBuilder;-><init>()V
+    const-string v2, "setDarkMode("
 
-    const-string v3, "updateTabUI("
+    invoke-virtual {v1, v2}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
 
-    invoke-virtual {v2, v3}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+    move-result-object v1
 
-    move-result-object v2
+    iget-boolean v2, p0, Lnet/blip/android/helper/DockHelper$3;->val$isNight:Z
 
-    invoke-virtual {v2, v1}, Ljava/lang/StringBuilder;->append(I)Ljava/lang/StringBuilder;
+    invoke-virtual {v1, v2}, Ljava/lang/StringBuilder;->append(Z)Ljava/lang/StringBuilder;
 
     move-result-object v1
 
@@ -83,13 +83,13 @@
 
     goto :goto_0
 
-    .line 179
+    .line 235
     :catch_0
     move-exception v0
 
     :goto_0
     nop
 
-    .line 180
+    .line 236
     return-void
 .end method

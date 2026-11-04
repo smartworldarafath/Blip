@@ -1162,6 +1162,14 @@
 
     .line 108
     .line 109
+    const/4 v1, 0x0
+
+    const/high16 v2, 0x42c80000    # 100.0f
+
+    invoke-static {p2, v1, v1, v1, v2}, Landroidx/compose/foundation/layout/PaddingKt;->g(Landroidx/compose/ui/Modifier;FFFF)Landroidx/compose/ui/Modifier;
+
+    move-result-object p2
+
     invoke-static {p2, p3, p1}, Landroidx/compose/material/SnackbarHostKt;->a(Landroidx/compose/ui/Modifier;Landroidx/compose/runtime/Composer;I)V
 
     .line 110

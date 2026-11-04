@@ -1093,6 +1093,8 @@
     .line 75
     iget-object v0, v0, Landroidx/navigation/internal/NavDestinationImpl;->e:Ljava/lang/String;
 
+    invoke-static {v0}, Lnet/blip/android/helper/DockHelper;->onRouteChanged(Ljava/lang/String;)V
+
     .line 76
     .line 77
     if-nez v0, :cond_2

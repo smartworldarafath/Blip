@@ -67,7 +67,7 @@
 
     iget v1, p0, Lnet/blip/android/helper/DockHelper$1$1$1;->val$index:I
 
-    invoke-static {v0, v1}, Lnet/blip/android/helper/DockHelper;->-$$Nest$smhandleTab(Landroid/app/Activity;I)V
+    invoke-static {v0, v1}, Lnet/blip/android/helper/DockHelper;->handleTab(Landroid/app/Activity;I)V
 
     .line 97
     return-void

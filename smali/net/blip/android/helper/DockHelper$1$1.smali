@@ -83,9 +83,7 @@
     .end annotation
 
     .line 93
-    invoke-static {}, Lnet/blip/android/helper/DockHelper;->-$$Nest$sfgetsHandler()Landroid/os/Handler;
-
-    move-result-object v0
+    sget-object v0, Lnet/blip/android/helper/DockHelper;->sHandler:Landroid/os/Handler;
 
     new-instance v1, Lnet/blip/android/helper/DockHelper$1$1$1;
 

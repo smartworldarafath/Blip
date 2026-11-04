@@ -1724,7 +1724,7 @@
 
     .line 791
     .line 792
-    move/from16 v24, v10
+    const/high16 v24, 0x42dc0000    # 110.0f
 
     .line 793
     .line 794

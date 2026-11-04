@@ -460,6 +460,8 @@
     .line 182
     iget-object v6, v0, Ll9;->r:Landroidx/compose/runtime/MutableState;
 
+    invoke-static {v6}, Lnet/blip/android/helper/DockHelper;->registerSearchState(Ljava/lang/Object;)V
+
     .line 183
     .line 184
     invoke-direct {v2, v6, v3}, Lp1;-><init>(Landroidx/compose/runtime/MutableState;I)V

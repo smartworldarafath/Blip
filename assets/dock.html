@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Blip Floating Dock</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            -webkit-tap-highlight-color: transparent;
+            user-select: none;
+            -webkit-user-select: none;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+        }
+
+        html, body {
+            width: 100%;
+            height: 100%;
+            background-color: transparent !important;
+            overflow: hidden;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .dock-container {
+            width: 100%;
+            max-width: 356px;
+            height: 72px;
+            position: relative;
+            display: flex;
+            align-items: center;
+            border-radius: 9999px;
+            padding: 5px;
+            background-color: #F2F2F6;
+            border: 1px solid rgba(255, 255, 255, 0.7);
+            box-shadow: 0 10px 25px -4px rgba(0, 0, 0, 0.12),
+                        0 4px 10px -2px rgba(0, 0, 0, 0.06),
+                        inset 0 1px 0 0 rgba(255, 255, 255, 0.9);
+            transition: background-color 0.3s ease, border-color 0.3s ease, box-shadow 0.3s ease;
+        }
+
+        html.dark .dock-container {
+            background-color: #18181A;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            box-shadow: 0 10px 30px -5px rgba(0, 0, 0, 0.75),
+                        0 0 20px 2px rgba(255, 255, 255, 0.05),
+                        inset 0 1px 0 0 rgba(255, 255, 255, 0.12);
+        }
+
+        .dock-pill {
+            position: absolute;
+            top: 5px;
+            bottom: 5px;
+            left: 5px;
+            width: calc((100% - 10px) / 3);
+            background-color: rgba(112, 0, 255, 0.10);
+            border-radius: 9999px;
+            pointer-events: none;
+            z-index: 1;
+            transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), background-color 0.3s ease;
+        }
+
+        html.dark .dock-pill {
+            background-color: rgba(139, 61, 255, 0.16);
+        }
+
+        .dock-grid {
+            width: 100%;
+            height: 100%;
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            position: relative;
+            z-index: 2;
+        }
+
+        .nav-btn {
+            background: none;
+            border: none;
+            outline: none;
+            width: 100%;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 2px;
+            cursor: pointer;
+            border-radius: 9999px;
+        }
+
+        .icon-box {
+            position: relative;
+            width: 26px;
+            height: 26px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .icon {
+            position: absolute;
+            width: 24px;
+            height: 24px;
+            transition: all 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+
+        .icon-outline {
+            color: #6B7280;
+        }
+
+        html.dark .icon-outline {
+            color: #9CA3AF;
+        }
+
+        .icon-solid {
+            color: #7000FF;
+        }
+
+        html.dark .icon-solid {
+            color: #8438FF;
+        }
+
+        .opacity-0 { opacity: 0; transform: scale(0.75); }
+        .opacity-100 { opacity: 1; transform: scale(1); }
+
+        .nav-label {
+            font-size: 12px;
+            line-height: 14px;
+            font-weight: 400;
+            letter-spacing: -0.01em;
+            color: #4B5563;
+            transition: color 0.3s ease, font-weight 0.3s ease;
+        }
+
+        html.dark .nav-label {
+            color: #9CA3AF;
+        }
+
+        .nav-label.active {
+            color: #7000FF;
+            font-weight: 600;
+        }
+
+        html.dark .nav-label.active {
+            color: #8438FF;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="dock-container">
+        <!-- Sliding Indicator -->
+        <div id="nav-indicator" class="dock-pill"></div>
+
+        <div class="dock-grid">
+            <!-- 0. HOME BUTTON -->
+            <button onclick="handleTabClick(0)" class="nav-btn" aria-label="Home">
+                <div class="icon-box">
+                    <!-- Home Outline -->
+                    <svg id="icon-outline-0" class="icon icon-outline opacity-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M3 10.5L12 3l9 7.5"></path>
+                        <path d="M5 9v11a1 1 0 001 1h12a1 1 0 001-1V9"></path>
+                        <path d="M9 21v-6a1 1 0 011-1h4a1 1 0 011 1v6"></path>
+                    </svg>
+                    <!-- Home Solid -->
+                    <svg id="icon-solid-0" class="icon icon-solid opacity-100" viewBox="0 0 24 24" fill="currentColor">
+                        <path d="M11.354 2.243a1 1 0 0 1 1.292 0l9 7.692a1 1 0 0 1-.646 1.76H19v8.305a1 1 0 0 1-1 1h-4.5v-6a.5.5 0 0 0-.5-.5h-2a.5.5 0 0 0-.5.5v6H6a1 1 0 0 1-1-1v-8.305H3a1 1 0 0 1-.646-1.76l9-7.692Z"/>
+                    </svg>
+                </div>
+                <span id="label-0" class="nav-label active">Home</span>
+            </button>
+
+            <!-- 1. SETTINGS BUTTON (Swapped to Middle) -->
+            <button onclick="handleTabClick(1)" class="nav-btn" aria-label="Settings">
+                <div class="icon-box">
+                    <!-- Settings Outline -->
+                    <svg id="icon-outline-1" class="icon icon-outline opacity-100" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                        <circle cx="12" cy="12" r="3"></circle>
+                        <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+                    </svg>
+                    <!-- Settings Solid -->
+                    <svg id="icon-solid-1" class="icon icon-solid opacity-0" viewBox="0 0 24 24" fill="currentColor">
+                        <path fill-rule="evenodd" d="M11.078 2.25c-.917 0-1.699.663-1.85 1.567L9.05 4.889c-.02.12-.115.26-.297.348a7.493 7.493 0 0 0-.986.57c-.166.115-.334.126-.45.083L6.3 5.508a1.875 1.875 0 0 0-2.282.819l-.922 1.597a1.875 1.875 0 0 0 .432 2.385l.84.692c.095.078.17.229.154.43a7.598 7.598 0 0 0 0 1.139c.015.2-.059.352-.153.43l-.841.692a1.875 1.875 0 0 0-.432 2.385l.922 1.597a1.875 1.875 0 0 0 2.282.818l1.019-.382c.115-.043.283-.031.45.082.312.214.641.405.985.57.182.088.277.228.297.35l.178 1.071c.151.904.933 1.567 1.85 1.567h1.844c.916 0 1.699-.663 1.85-1.567l.178-1.072c.02-.12.114-.26.297-.349.344-.165.673-.356.985-.57.167-.114.335-.125.45-.082l1.02.382a1.875 1.875 0 0 0 2.28-.819l.923-1.597a1.875 1.875 0 0 0-.432-2.385l-.84-.692c-.095-.078-.17-.229-.154-.43a7.614 7.614 0 0 0 0-1.139c-.016-.2.059-.352.153-.43l.84-.692c.708-.582.891-1.59.433-2.385l-.922-1.597a1.875 1.875 0 0 0-2.282-.818l-1.02.382c-.114.043-.282.031-.449-.083a7.49 7.49 0 0 0-.985-.57c-.183-.087-.277-.227-.297-.348l-.179-1.072a1.875 1.875 0 0 0-1.85-1.567h-1.843ZM12 15.75a3.75 3.75 0 1 0 0-7.5 3.75 3.75 0 0 0 0 7.5Z" clip-rule="evenodd"/>
+                    </svg>
+                </div>
+                <span id="label-1" class="nav-label">Settings</span>
+            </button>
+
+            <!-- 2. SEARCH BUTTON (Swapped to Right) -->
+            <button onclick="handleTabClick(2)" class="nav-btn" aria-label="Search">
+                <div class="icon-box">
+                    <!-- Search Outline -->
+                    <svg id="icon-outline-2" class="icon icon-outline opacity-100" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <circle cx="11" cy="11" r="7"></circle>
+                        <line x1="20" y1="20" x2="16.05" y2="16.05"></line>
+                    </svg>
+                    <!-- Search Solid -->
+                    <svg id="icon-solid-2" class="icon icon-solid opacity-0" viewBox="0 0 24 24" fill="currentColor">
+                        <path fill-rule="evenodd" d="M11 3a8 8 0 1 0 4.906 14.32l4.387 4.387a1.5 1.5 0 0 0 2.121-2.122l-4.387-4.387A8 8 0 0 0 11 3Zm-4.5 8a4.5 4.5 0 1 1 9 0 4.5 4.5 0 0 1-9 0Z" clip-rule="evenodd"/>
+                    </svg>
+                </div>
+                <span id="label-2" class="nav-label">Search</span>
+            </button>
+        </div>
+    </div>
+
+    <script>
+        let currentTab = 0;
+
+        function updateTabUI(index) {
+            currentTab = index;
+            const indicator = document.getElementById('nav-indicator');
+            indicator.style.transform = 'translateX(' + (index * 100) + '%)';
+
+            for (let i = 0; i < 3; i++) {
+                const outline = document.getElementById('icon-outline-' + i);
+                const solid = document.getElementById('icon-solid-' + i);
+                const label = document.getElementById('label-' + i);
+
+                if (i === index) {
+                    outline.classList.remove('opacity-100');
+                    outline.classList.add('opacity-0');
+                    solid.classList.remove('opacity-0');
+                    solid.classList.add('opacity-100');
+                    label.classList.add('active');
+                } else {
+                    outline.classList.remove('opacity-0');
+                    outline.classList.add('opacity-100');
+                    solid.classList.remove('opacity-100');
+                    solid.classList.add('opacity-0');
+                    label.classList.remove('active');
+                }
+            }
+        }
+
+        function handleTabClick(index) {
+            updateTabUI(index);
+            if (window.Android && window.Android.onTabSelected) {
+                window.Android.onTabSelected(index);
+            }
+        }
+
+        function setDarkMode(isDark) {
+            if (isDark) {
+                document.documentElement.classList.add('dark');
+            } else {
+                document.documentElement.classList.remove('dark');
+            }
+        }
+
+        // Initialize from Android bridge if available
+        window.addEventListener('DOMContentLoaded', function() {
+            if (window.Android && window.Android.isNightMode && window.Android.isNightMode()) {
+                setDarkMode(true);
+            }
+        });
+    </script>
+</body>
+</html>

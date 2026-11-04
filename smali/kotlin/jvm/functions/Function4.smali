@@ -1,0 +1,32 @@
+.class public interface abstract Lkotlin/jvm/functions/Function4;
+.super Ljava/lang/Object;
+.source "r8-map-id-45ddde3eed75a6d0629a4e00a62cd5ef94ed1a7586f27ccf5b2385a2c6bd1d04"
+
+# interfaces
+.implements Lkotlin/Function;
+
+
+# annotations
+.annotation system Ldalvik/annotation/Signature;
+    value = {
+        "<P1:",
+        "Ljava/lang/Object;",
+        "P2:",
+        "Ljava/lang/Object;",
+        "P3:",
+        "Ljava/lang/Object;",
+        "P4:",
+        "Ljava/lang/Object;",
+        "R:",
+        "Ljava/lang/Object;",
+        ">",
+        "Ljava/lang/Object;",
+        "Lkotlin/Function<",
+        "TR;>;"
+    }
+.end annotation
+
+
+# virtual methods
+.method public abstract j(Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;)Ljava/lang/Object;
+.end method

@@ -293,50 +293,62 @@ Unlike conventional zip archives that require compressing the entire directory b
 
 ---
 
+## 🌟 Modded Enhancements (v1.2.8)
+
+This repository includes custom modifications and performance enhancements:
+
+### 1. 🎛️ Interactive Floating Dock
+- **Integrated Dock**: Modern floating navigation bar dynamically anchored at the bottom of the screen.
+- **Offline & Self-Contained**: Stored directly in `assets/dock.html` with zero external network or CDN dependencies for instant rendering.
+- **Optimized Tab Order**:
+  - **Left**: `Home` — Navigates back to the primary peer tray and welcome view.
+  - **Middle**: `Settings` — Directly opens the comprehensive application settings screen.
+  - **Right**: `Search` — Triggers the top search action and filter mode.
+- **Dynamic Theming**: Seamlessly synchronizes with Android light/dark modes in real time.
+- **Keyboard-Aware**: Automatically hides when the soft input keyboard appears to prevent view obstructions.
+
+### 2. ⚡ 120Hz High Refresh Rate Engine
+- Automatically requests high refresh rate rendering (`120.0Hz`) on compatible hardware displays via `DisplayRefreshHelper`.
+- Maximizes frame pacing and eliminates stutter in Jetpack Compose scrolling and animations.
+
+### 3. 🚀 High-Throughput Transfer Pipeline
+- **I/O Chunk Expansion**: Boosted MediaStore disk streaming buffer from 8 KB to **256 KB** (`0x40000`).
+- **Core Memory Doubled**: Scaled direct Go core memory buffer allocation from 8 MB to **16 MB** (`0x1000000`).
+- **Socket Optimization**: Enabled HTTP/QUIC connection reuse with `http.keepAlive=true` and expanded concurrent connection pools.
+
+### 4. ⏸️ Paused Auto-Update Daemon
+- Version codes pinned to prevent unwanted automatic background update prompts, maintaining custom features and stability.
+
+---
+
 ## 📁 Repository Structure
 
 ```text
 Blip/
-├── android-app/                 <-- Main Android Studio project (Gradle, Kotlin/Compose)
-│   ├── app/
-│   │   ├── src/main/
-│   │   │   ├── AndroidManifest.xml   <-- Android Application Manifest
-│   │   │   ├── java/                 <-- 853 Java & Kotlin source files
-│   │   │   ├── res/                  <-- 709 XML layouts, drawables, strings, audio
-│   │   │   ├── assets/               <-- android-devices.db & composeResources
-│   │   │   └── jniLibs/arm64-v8a/    <-- libblip.so (Go core), libblip-jni.so, libsentry
-│   │   ├── build.gradle.kts          <-- App dependencies & build scripts
-│   │   ├── google-services.json      <-- Firebase / Google Services config
-│   │   └── proguard-rules.pro        <-- ProGuard keep rules
-│   ├── build.gradle.kts              <-- Project build configuration
-│   ├── settings.gradle.kts           <-- Module and repository definitions
-│   └── gradle.properties             <-- Memory and JVM options
-│
-├── source/                      <-- Complete decompiled application sources
+├── AndroidManifest.xml          <-- Application Manifest (120Hz attributes & permissions)
+├── apktool.yml                  <-- Apktool build definitions
+├── assets/                      <-- Application assets & bundled databases
+│   ├── dock.html                <-- Interactive Floating Dock HTML5 component
+│   └── android-devices.db       <-- SQLite device profile database
+├── lib/arm64-v8a/               <-- Native shared libraries (.so)
+│   ├── libblip.so               <-- Go core P2P daemon (patched instructions)
+│   ├── libblip-jni.so           <-- JNI native bridge
+│   ├── libsentry.so             <-- Native crash handler
+│   └── libandroidx.graphics.path.so
+├── res/                         <-- Compiled XML layouts, drawables, and values
+│   ├── values/public.xml        <-- Locked resource ID mapping table
+│   └── values/strings.xml       <-- Sanitized strings (placeholders for secrets)
 ├── smali/                       <-- Smali disassembly bytecode (11,046 files)
-├── resources/                   <-- Application XML resources and graphics
-├── app-assets/                  <-- Bundled application assets & databases
-├── native-libs/                 <-- ARM64 compiled native engine libraries (.so)
-├── dex/                         <-- Base classes.dex bytecode
-├── build-packages/              <-- Distribution APK split builds and configurations
-├── third-party/                 <-- Third-party library manifests and licenses
-│
-├── assets/                      <-- High-Resolution App Icons & Branding Assets
-│   ├── Blip_macOS.icns          <-- macOS App Icon (Big Sur – Sequoia)
-│   ├── Blip_macOS_alt.icns      <-- macOS Alt App Icon
-│   ├── logo.png                 <-- High-res raster branding logo
-│   └── logo_alt.png             <-- Alternative raster branding logo
-│
-├── documentation/               <-- Comprehensive Architecture & Protocol Specs
-│   ├── ARCHITECTURE.md          <-- CMP + JNI + Go core architecture guide
-│   ├── PROTOBUF_SPECIFICATIONS.md <-- Protobuf schemas for bsarchive, State, and Events
-│   ├── NATIVE_COMPONENTS.md     <-- JNI function exports and Go package mapping
-│   ├── UI_NAVIGATION.md         <-- Route table and Compose NavHost screen breakdown
-│   ├── BUILD_REPORT.md          <-- Build configuration and component report
-│   ├── COMPONENTS.md            <-- Application modules and service catalog
-│   └── LIMITATIONS.md           <-- Architecture and technical notes
-│
-└── README.md                    <-- Project guide
+│   └── net/blip/android/helper/ <-- DockHelper & DisplayRefreshHelper smali
+├── tools/                       <-- Helper scripts and patchers
+│   ├── helper_src/              <-- Java source code for DockHelper & DisplayRefreshHelper
+│   ├── apply_blip_patches.py    <-- Automated bytecode and buffer patcher
+│   ├── gen_public_xml.py        <-- Public resource ID generator
+│   └── dock_template.html       <-- Original interactive dock mockup template
+├── build_apk.ps1                <-- One-Click PowerShell build & signing script
+├── .gitignore                   <-- Zero-leak security ignore rules
+├── LICENSE                      <-- MIT License
+└── README.md                    <-- Comprehensive project documentation
 ```
 
 ---
@@ -346,34 +358,50 @@ Blip/
 | Property | Details |
 | :--- | :--- |
 | **Application ID** | `net.blip.android` |
-| **Version** | `1.2.3` (Version Code: `10203000`) |
-| **SDK Compatibility** | Min SDK: `28` (Android 9.0) \| Target SDK: `36` \| Compile SDK: `37` |
-| **UI Framework** | Jetpack Compose + Compose Multiplatform runtime (`1.12.0`) |
-| **Native Daemon Core** | Go (Golang v1.26.7) in `libblip.so` via `libblip-jni.so` (C++ NDK) |
-| **Serialization Protocol**| Square Wire Protobuf (`com.squareup.wire:wire-runtime:4.9.9`) |
-| **Media Engine** | AndroidX Media3 ExoPlayer (`1.4.1`) |
-| **Image Loading** | Coil 3 (`io.coil-kt.coil3:coil-compose:3.0.0-rc01`) |
-| **File Picker** | FileKit (`io.github.vinceglb:filekit:0.8.7`) |
-| **Device Intelligence** | SQLite database `android-devices.db` (1.4 MB) |
+| **Version** | `1.2.8` (Modded Build) |
+| **SDK Compatibility** | Min SDK: `28` (Android 9.0) | Target SDK: `36` | Compile SDK: `36` |
+| **UI Framework** | Jetpack Compose + Compose Multiplatform runtime |
+| **Native Daemon Core** | Go (Golang) in `libblip.so` via `libblip-jni.so` (C++ NDK) |
+| **Serialization Protocol**| Square Wire Protobuf (`com.squareup.wire:wire-runtime`) |
+| **Media Engine** | AndroidX Media3 ExoPlayer |
+| **Image Loading** | Coil 3 (`io.coil-kt.coil3:coil-compose`) |
+| **Hardware Detection** | SQLite database `android-devices.db` (1.4 MB) |
 
 ---
 
-## 🎨 Asset Resources
+## 🚀 Building & Signing the Project
 
-This repository includes high-resolution assets located in [`assets/`](assets/):
-- **macOS Icon**: [`assets/Blip_macOS.icns`](assets/Blip_macOS.icns)
-- **macOS Alt Icon**: [`assets/Blip_macOS_alt.icns`](assets/Blip_macOS_alt.icns)
-- **PNG Preview**: [`assets/logo.png`](assets/logo.png) & [`assets/logo_alt.png`](assets/logo_alt.png)
+You can compile, package, 4-byte align, and sign the APK with a single command:
+
+### Prerequisites:
+- **Java JDK 17+**
+- **Apktool** (v2.9.0+)
+- **Android SDK Build-Tools** (`zipalign`, `apksigner`)
+
+### One-Click Build (PowerShell):
+```powershell
+.\build_apk.ps1
+```
+The compiled, aligned, and signed APK will be output to `dist/blip-v1.2.8-modded.apk`.
+
+### Manual Build:
+```powershell
+# 1. Compile with apktool
+apktool b -f . -o dist/temp.apk
+
+# 2. 4-byte align
+zipalign -p -f 4 dist/temp.apk dist/blip-modded.apk
+
+# 3. Sign using apksigner
+apksigner sign --ks debug.keystore --ks-pass pass:android --key-pass pass:android dist/blip-modded.apk
+```
 
 ---
 
-## 🚀 Building & Running the Project
+## 🔒 Security & Zero-Leak Policy
 
-1. Launch **Android Studio** (Giraffe / Hedgehog or newer recommended).
-2. Click **Open** and select the [`android-app/`](android-app/) folder.
-3. Verify that **JDK 17** is configured in Gradle settings.
-4. Sync Gradle dependencies.
-5. Deploy to any physical Android device or emulator running **`arm64-v8a`** architecture.
+- **No Secrets Policy**: In compliance with strict open-source security guidelines, all proprietary API keys, Sentry DSNs, and sensitive endpoints in `res/values/strings.xml` have been sanitized with dummy placeholders (`YOUR_GOOGLE_API_KEY_HERE`, `YOUR_SENTRY_KEY`).
+- **Dynamic Signing**: Keystores and private signing credentials are never committed to this repository. The build script dynamically generates a local debug keystore upon first run.
 
 ---
 

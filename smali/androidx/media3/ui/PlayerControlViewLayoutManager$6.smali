@@ -1,0 +1,65 @@
+.class Landroidx/media3/ui/PlayerControlViewLayoutManager$6;
+.super Landroid/animation/AnimatorListenerAdapter;
+.source "r8-map-id-45ddde3eed75a6d0629a4e00a62cd5ef94ed1a7586f27ccf5b2385a2c6bd1d04"
+
+
+# instance fields
+.field public final synthetic a:Landroidx/media3/ui/PlayerControlViewLayoutManager;
+
+
+# direct methods
+.method public constructor <init>(Landroidx/media3/ui/PlayerControlViewLayoutManager;)V
+    .locals 0
+
+    .line 1
+    iput-object p1, p0, Landroidx/media3/ui/PlayerControlViewLayoutManager$6;->a:Landroidx/media3/ui/PlayerControlViewLayoutManager;
+
+    .line 2
+    .line 3
+    invoke-direct {p0}, Landroid/animation/AnimatorListenerAdapter;-><init>()V
+
+    .line 4
+    .line 5
+    .line 6
+    return-void
+.end method
+
+
+# virtual methods
+.method public final onAnimationEnd(Landroid/animation/Animator;)V
+    .locals 0
+
+    .line 1
+    iget-object p0, p0, Landroidx/media3/ui/PlayerControlViewLayoutManager$6;->a:Landroidx/media3/ui/PlayerControlViewLayoutManager;
+
+    .line 2
+    .line 3
+    const/4 p1, 0x0
+
+    .line 4
+    invoke-virtual {p0, p1}, Landroidx/media3/ui/PlayerControlViewLayoutManager;->i(I)V
+
+    .line 5
+    .line 6
+    .line 7
+    return-void
+.end method
+
+.method public final onAnimationStart(Landroid/animation/Animator;)V
+    .locals 0
+
+    .line 1
+    iget-object p0, p0, Landroidx/media3/ui/PlayerControlViewLayoutManager$6;->a:Landroidx/media3/ui/PlayerControlViewLayoutManager;
+
+    .line 2
+    .line 3
+    const/4 p1, 0x4
+
+    .line 4
+    invoke-virtual {p0, p1}, Landroidx/media3/ui/PlayerControlViewLayoutManager;->i(I)V
+
+    .line 5
+    .line 6
+    .line 7
+    return-void
+.end method

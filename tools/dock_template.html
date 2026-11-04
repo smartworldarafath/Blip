@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Blip Floating Dock Component</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    },
+                    colors: {
+                        blip: {
+                            purple: '#7000FF',
+                            lightPurple: '#8B3DFF',
+                            darkBg: '#121212',
+                            dockLight: '#F3F3F7',
+                            dockDark: '#1C1C1E',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        /* Smooth cubic-bezier transition without overshooting left/right */
+        .dock-pill-transition {
+            transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), background-color 0.3s ease;
+        }
+        
+        .icon-transition {
+            transition: all 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+
+        /* Custom subtle glow for Dark Mode matching the screenshot */
+        .dark .dock-shadow {
+            box-shadow: 0 10px 30px -5px rgba(0, 0, 0, 0.7), 
+                        0 0 20px 2px rgba(255, 255, 255, 0.06),
+                        inset 0 1px 0 0 rgba(255, 255, 255, 0.12);
+        }
+
+        /* Clean soft shadow for Light Mode matching the screenshot */
+        .dock-shadow {
+            box-shadow: 0 12px 28px -6px rgba(0, 0, 0, 0.12), 
+                        0 4px 12px -2px rgba(0, 0, 0, 0.06),
+                        inset 0 1px 0 0 rgba(255, 255, 255, 0.8);
+        }
+
+        /* Tap highlight removal for mobile feel */
+        * {
+            -webkit-tap-highlight-color: transparent;
+            user-select: none;
+        }
+    </style>
+</head>
+<body class="bg-[#FAFAFA] dark:bg-[#0E0E0E] min-h-screen flex flex-col justify-center items-center p-6 transition-colors duration-300 font-sans relative">
+
+    <!-- Minimal Theme Toggle (Top Right Corner just for testing Light/Dark) -->
+    <button onclick="toggleTheme()" title="Toggle Light/Dark Mode" class="fixed top-5 right-5 p-2.5 rounded-full bg-gray-200/70 dark:bg-white/10 text-gray-700 dark:text-gray-300 hover:scale-105 active:scale-95 transition-all">
+        <svg class="w-5 h-5 hidden dark:block text-amber-400" fill="currentColor" viewBox="0 0 20 20">
+            <path fill-rule="evenodd" d="M10 2a1 1 0 011 1v1a1 1 0 11-2 0V3a1 1 0 011-1zm4 8a4 4 0 11-8 0 4 4 0 018 0zm-.464 4.95l.707.707a1 1 0 001.414-1.414l-.707-.707a1 1 0 00-1.414 1.414zm2.12-10.607a1 1 0 010 1.414l-.706.707a1 1 0 11-1.414-1.414l.707-.707a1 1 0 011.414 0zM17 11a1 1 0 100-2h-1a1 1 0 100 2h1zm-7 4a1 1 0 011 1v1a1 1 0 11-2 0v-1a1 1 0 011-1zM5.05 6.464A1 1 0 106.465 5.05l-.708-.707a1 1 0 00-1.414 1.414l.707.707zm1.414 8.486l-.707.707a1 1 0 01-1.414-1.414l.707-.707a1 1 0 011.414 1.414zM4 11a1 1 0 100-2H3a1 1 0 000 2h1z" clip-rule="evenodd"></path>
+        </svg>
+        <svg class="w-5 h-5 block dark:hidden text-[#7000FF]" fill="currentColor" viewBox="0 0 20 20">
+            <path d="M17.293 13.293A8 8 0 016.707 2.707a8.001 8.001 0 1010.586 10.586z"></path>
+        </svg>
+    </button>
+
+    <!-- ========================================== -->
+    <!--          ONLY THE FLOATING DOCK            -->
+    <!-- ========================================== -->
+    <div class="w-full max-w-[360px] mx-auto relative flex flex-col items-center">
+        
+        <!-- Dock Container -->
+        <nav aria-label="Bottom Navigation Dock" class="relative w-full h-[76px] bg-[#F2F2F6] dark:bg-[#18181A] rounded-full dock-shadow p-1.5 grid grid-cols-3 items-center border border-white/60 dark:border-white/10 transition-colors duration-300 overflow-hidden">
+            
+            <!-- Animated Sliding Background Pill (Exact 1/3 width, no overshoot) -->
+            <div id="nav-indicator" class="absolute top-1.5 bottom-1.5 left-1.5 w-[calc((100%-12px)/3)] bg-[#7000FF]/10 dark:bg-[#8B3DFF]/15 rounded-full dock-pill-transition pointer-events-none z-0"></div>
+
+            <!-- 1. HOME BUTTON -->
+            <button onclick="setActiveTab(0)" class="nav-btn group relative z-10 w-full h-full flex flex-col items-center justify-center gap-1 rounded-full focus:outline-none">
+                <div class="relative w-7 h-7 flex items-center justify-center">
+                    <!-- Home Outlined Icon (Inactive) -->
+                    <svg id="icon-outline-0" class="w-[26px] h-[26px] text-gray-500 dark:text-gray-400 group-hover:text-gray-700 dark:group-hover:text-gray-200 icon-transition absolute opacity-0 scale-75" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M3 10.5L12 3l9 7.5"></path>
+                        <path d="M5 9v11a1 1 0 001 1h12a1 1 0 001-1V9"></path>
+                        <path d="M9 21v-6a1 1 0 011-1h4a1 1 0 011 1v6"></path>
+                    </svg>
+                    
+                    <!-- Home Filled Icon (Active) -->
+                    <svg id="icon-solid-0" class="w-[26px] h-[26px] text-[#7000FF] dark:text-[#8438FF] icon-transition absolute opacity-100 scale-100" viewBox="0 0 24 24" fill="currentColor">
+                        <path d="M11.354 2.243a1 1 0 0 1 1.292 0l9 7.692a1 1 0 0 1-.646 1.76H19v8.305a1 1 0 0 1-1 1h-4.5v-6a.5.5 0 0 0-.5-.5h-2a.5.5 0 0 0-.5.5v6H6a1 1 0 0 1-1-1v-8.305H3a1 1 0 0 1-.646-1.76l9-7.692Z"/>
+                    </svg>
+                </div>
+                <span id="label-0" class="text-[13px] font-medium tracking-tight text-[#7000FF] dark:text-[#8438FF] transition-colors duration-300">
+                    Home
+                </span>
+            </button>
+
+            <!-- 2. SEARCH BUTTON -->
+            <button onclick="setActiveTab(1)" class="nav-btn group relative z-10 w-full h-full flex flex-col items-center justify-center gap-1 rounded-full focus:outline-none">
+                <div class="relative w-7 h-7 flex items-center justify-center">
+                    <!-- Search Outlined Icon (Inactive) -->
+                    <svg id="icon-outline-1" class="w-[25px] h-[25px] text-gray-500 dark:text-gray-400 group-hover:text-gray-700 dark:group-hover:text-gray-200 icon-transition absolute opacity-100 scale-100" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <circle cx="11" cy="11" r="7"></circle>
+                        <line x1="20" y1="20" x2="16.05" y2="16.05"></line>
+                    </svg>
+
+                    <!-- Search Filled Icon (Active) -->
+                    <svg id="icon-solid-1" class="w-[26px] h-[26px] text-[#7000FF] dark:text-[#8438FF] icon-transition absolute opacity-0 scale-75" viewBox="0 0 24 24" fill="currentColor">
+                        <path fill-rule="evenodd" d="M11 3a8 8 0 1 0 4.906 14.32l4.387 4.387a1.5 1.5 0 0 0 2.121-2.122l-4.387-4.387A8 8 0 0 0 11 3Zm-4.5 8a4.5 4.5 0 1 1 9 0 4.5 4.5 0 0 1-9 0Z" clip-rule="evenodd"/>
+                    </svg>
+                </div>
+                <span id="label-1" class="text-[13px] font-normal tracking-tight text-gray-600 dark:text-gray-400 transition-colors duration-300">
+                    Search
+                </span>
+            </button>
+
+            <!-- 3. SETTINGS BUTTON -->
+            <button onclick="setActiveTab(2)" class="nav-btn group relative z-10 w-full h-full flex flex-col items-center justify-center gap-1 rounded-full focus:outline-none">
+                <div class="relative w-7 h-7 flex items-center justify-center">
+                    <!-- Settings Outlined Icon (Inactive) -->
+                    <svg id="icon-outline-2" class="w-[26px] h-[26px] text-gray-500 dark:text-gray-400 group-hover:text-gray-700 dark:group-hover:text-gray-200 icon-transition absolute opacity-100 scale-100" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                        <circle cx="12" cy="12" r="3"></circle>
+                        <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+                    </svg>
+
+                    <!-- Settings Filled Icon (Active) -->
+                    <svg id="icon-solid-2" class="w-[26px] h-[26px] text-[#7000FF] dark:text-[#8438FF] icon-transition absolute opacity-0 scale-75" viewBox="0 0 24 24" fill="currentColor">
+                        <path fill-rule="evenodd" d="M11.078 2.25c-.917 0-1.699.663-1.85 1.567L9.05 4.889c-.02.12-.115.26-.297.348a7.493 7.493 0 0 0-.986.57c-.166.115-.334.126-.45.083L6.3 5.508a1.875 1.875 0 0 0-2.282.819l-.922 1.597a1.875 1.875 0 0 0 .432 2.385l.84.692c.095.078.17.229.154.43a7.598 7.598 0 0 0 0 1.139c.015.2-.059.352-.153.43l-.841.692a1.875 1.875 0 0 0-.432 2.385l.922 1.597a1.875 1.875 0 0 0 2.282.818l1.019-.382c.115-.043.283-.031.45.082.312.214.641.405.985.57.182.088.277.228.297.35l.178 1.071c.151.904.933 1.567 1.85 1.567h1.844c.916 0 1.699-.663 1.85-1.567l.178-1.072c.02-.12.114-.26.297-.349.344-.165.673-.356.985-.57.167-.114.335-.125.45-.082l1.02.382a1.875 1.875 0 0 0 2.28-.819l.923-1.597a1.875 1.875 0 0 0-.432-2.385l-.84-.692c-.095-.078-.17-.229-.154-.43a7.614 7.614 0 0 0 0-1.139c-.016-.2.059-.352.153-.43l.84-.692c.708-.582.891-1.59.433-2.385l-.922-1.597a1.875 1.875 0 0 0-2.282-.818l-1.02.382c-.114.043-.282.031-.449-.083a7.49 7.49 0 0 0-.985-.57c-.183-.087-.277-.227-.297-.348l-.179-1.072a1.875 1.875 0 0 0-1.85-1.567h-1.843ZM12 15.75a3.75 3.75 0 1 0 0-7.5 3.75 3.75 0 0 0 0 7.5Z" clip-rule="evenodd"/>
+                    </svg>
+                </div>
+                <span id="label-2" class="text-[13px] font-normal tracking-tight text-gray-600 dark:text-gray-400 transition-colors duration-300">
+                    Settings
+                </span>
+            </button>
+
+        </nav>
+    </div>
+
+    <script>
+        let currentTab = 0;
+
+        function setActiveTab(index) {
+            if (index === currentTab) return;
+            currentTab = index;
+
+            // 1. Slide the background indicator pill smoothly without overshooting
+            const indicator = document.getElementById('nav-indicator');
+            indicator.style.transform = `translateX(${index * 100}%)`;
+
+            // 2. Animate Icons (Outline vs Filled) & Labels for all 3 tabs
+            for (let i = 0; i < 3; i++) {
+                const outlineIcon = document.getElementById(`icon-outline-${i}`);
+                const solidIcon = document.getElementById(`icon-solid-${i}`);
+                const label = document.getElementById(`label-${i}`);
+
+                if (i === index) {
+                    outlineIcon.classList.remove('opacity-100', 'scale-100');
+                    outlineIcon.classList.add('opacity-0', 'scale-75');
+
+                    solidIcon.classList.remove('opacity-0', 'scale-75');
+                    solidIcon.classList.add('opacity-100', 'scale-100');
+
+                    label.className = 'text-[13px] font-medium tracking-tight text-[#7000FF] dark:text-[#8438FF] transition-colors duration-300';
+                } else {
+                    outlineIcon.classList.remove('opacity-0', 'scale-75');
+                    outlineIcon.classList.add('opacity-100', 'scale-100');
+
+                    solidIcon.classList.remove('opacity-100', 'scale-100');
+                    solidIcon.classList.add('opacity-0', 'scale-75');
+
+                    label.className = 'text-[13px] font-normal tracking-tight text-gray-600 dark:text-gray-400 transition-colors duration-300';
+                }
+            }
+        }
+
+        function toggleTheme() {
+            document.documentElement.classList.toggle('dark');
+        }
+    </script>
+</body>
+</html>

@@ -1,0 +1,41 @@
+# ========================================================
+# Blip Android - Git Ignore Rules
+# Strictly Enforced Zero-Leak Secret Protection Law
+# ========================================================
+
+# Build & Dist Artifacts
+build/
+dist/
+*.apk
+*.aab
+*.idsig
+*.dex
+*.class
+
+# Keystores & Signing Secrets (Zero-Leak Mandate)
+*.keystore
+*.jks
+*.key
+*.pem
+*.p12
+*.pk8
+
+# Environment & Local Configuration
+.env
+.env.*
+local.properties
+google-services.json
+
+# System, Cache & Temporary Files
+.DS_Store
+Thumbs.db
+*.bak
+*.swp
+*.tmp
+*.log
+*.hive
+.idea/
+.vscode/
+
+# Apktool Intermediate Cache
+build/

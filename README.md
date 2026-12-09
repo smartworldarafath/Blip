@@ -5,6 +5,12 @@
 <h1 align="center">Blip</h1>
 
 <p align="center">
+  <a href="https://github.com/smartworldarafath/Blip/releases"><img src="https://img.shields.io/github/downloads/smartworldarafath/Blip/total?style=for-the-badge&logo=github&color=0ea5e9&label=Downloads" alt="Total Downloads" /></a>
+  <a href="https://hits.sh/github.com/smartworldarafath/Blip/"><img src="https://hits.sh/github.com/smartworldarafath/Blip.svg?style=for-the-badge&label=Visits&color=8b5cf6" alt="Total Visits" /></a>
+  <a href="https://github.com/smartworldarafath/Blip/watchers"><img src="https://img.shields.io/github/watchers/smartworldarafath/Blip?style=for-the-badge&logo=github&color=10b981&label=Watching" alt="Watching" /></a>
+</p>
+
+<p align="center">
   <strong>Direct, peer-to-peer file transfer of any size — zero cloud storage, multi-gigabit speeds, and true end-to-end encryption.</strong>
 </p>
 
@@ -20,7 +26,6 @@
 </p>
 
 ---
-
 
 <div align="center">
 
@@ -55,13 +60,6 @@
 </p>
 
 </div>
-
-
-<p align="center">
-  <a href="https://github.com/smartworldarafath/Blip/releases"><img src="https://img.shields.io/github/downloads/smartworldarafath/Blip/total?style=for-the-badge&logo=github&color=0ea5e9&label=Downloads" alt="Total Downloads" /></a>
-  <a href="https://hits.sh/github.com/smartworldarafath/Blip/"><img src="https://hits.sh/github.com/smartworldarafath/Blip.svg?style=for-the-badge&label=Visits&color=8b5cf6" alt="Total Visits" /></a>
-  <a href="https://github.com/smartworldarafath/Blip/watchers"><img src="https://img.shields.io/github/watchers/smartworldarafath/Blip?style=for-the-badge&logo=github&color=10b981&label=Watching" alt="Watching" /></a>
-</p>
 
 ## 💡 Why Blip?
 
